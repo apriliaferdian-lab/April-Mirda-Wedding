@@ -35,7 +35,7 @@ window.WEDDING = {
   },
   /* ---------- Opening words ---------- */
    verse: {
-    text: "“If there's any kind of magic in this world,\nit must be in the attempt of understanding someone,\nsharing something...\nI know it's almost impossible to succeed,\nbut... who cares, really?\nThe answer must be in the attempt.”",   // \n = new line
+    text: "“If there's any kind of magic in this world,\nit must be in the attempt of\nunderstanding someone, sharing something…\nI know, it's almost impossible to succeed,\nbut who cares, really?\nThe answer must be in the attempt.”",   // \n = new line
     source: "Before Sunrise (1995)"
   },
   intro: "We are beginning a new chapter of our lives, and we would be so happy to share this moment with our family and friends.\n\nWith joy, we invite you to celebrate our wedding.",   // \n\n = new paragraph
@@ -132,7 +132,7 @@ window.WEDDING = {
 
   /* ---------- Closing ---------- */
     closing: {
-    message: "It would be our greatest honour and happiness to have you with us on our wedding day.",
+    message: "It would be our greatest honour and happiness\nto have you with us on our wedding day.",
     withLove: "With love,",
     names: "April & Mirda",
     families: "and both families"
