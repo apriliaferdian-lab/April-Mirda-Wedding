@@ -70,7 +70,7 @@ window.WEDDING = {
    
   /* ---------- Dress code ---------- */
   dressCode: {
-    note: "These colours are only a guide, not a rule. Please come in whatever you already have in your wardrobe.",
+    note: "These colours are only a guide, not a rule.\nPlease come in whatever you already have in your wardrobe.",
       colors: [
       { hex: "#A4BCA5", name: "Sage" },
       { hex: "#647348", name: "Olive" },
