@@ -490,7 +490,7 @@ body { font-family: var(--serif); }
 
 /* SAVE The DATE: "The" centred between the two capital words */
 .title--row { align-items: center; }
-.title--row .title__script { transform: translateY(-0.08em); }
+.title--row .title__script { transform: none; }
 
 /* numbers back in the earlier light serif; labels in Cormorant Garamond */
 .cd__num, .event__day-num { font-family: "Noto Serif Display", Georgia, serif !important; font-weight: 300 !important; }
