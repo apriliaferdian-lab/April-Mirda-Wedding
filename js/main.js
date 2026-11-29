@@ -27,6 +27,14 @@
     var v = get(n.getAttribute("data-text"));
     if (v) n.textContent = v; else if (n.closest("blockquote")) n.closest("blockquote").hidden = true;
   });
+  // Parents: keep each parent's full name together, so a line only breaks after the "&"
+  $$(".person__parents").forEach(function (n) {
+    var parts = n.textContent.split(" & ");
+    if (parts.length !== 2) return;
+    n.textContent = "";
+    var a = el("span", "nowrap", parts[0] + " &"), b = el("span", "nowrap", parts[1]);
+    n.appendChild(a); n.appendChild(document.createTextNode(" ")); n.appendChild(b);
+  });
   $$("[data-src]").forEach(function (n) { var v = get(n.getAttribute("data-src")); if (v) n.src = v; });
   $$("[data-href]").forEach(function (n) { var v = get(n.getAttribute("data-href")); if (v) { n.href = v; n.hidden = false; } });
   $$("[data-initial]").forEach(function (n) { n.textContent = (C[n.getAttribute("data-initial")].nickname || "").charAt(0); });
