@@ -474,3 +474,30 @@ body { font-family: var(--serif); }
 .cover { align-items: center; }
 .cover__inner { padding: calc(32px + env(safe-area-inset-top)) var(--pad) calc(32px + env(safe-area-inset-bottom)); }
 .cover .btn { margin-top: 36px; }
+
+/* --- round 2 adjustments --- */
+/* cover: names 10% smaller; guest name sits closer to the button */
+.cover__names { font-size: min(10.4vw, 45px); }
+.monogram--cover { margin: 40px auto 76px; }
+.cover .btn { margin-top: 18px; }
+
+/* quote in Playwrite AU SA, 15% bigger than before */
+.verse p { font-family: "Playwrite AU SA", "Tangerine", cursive; font-weight: 300; font-size: min(3.65vw, 16px); line-height: 1.8; }   /* largest size that keeps the 6 lines on phones */
+
+/* parents: each full name stays on one line */
+.nowrap { white-space: nowrap; }
+
+/* SAVE The DATE: "The" centred between the two capital words */
+.title--row { align-items: center; }
+.title--row .title__script { transform: translateY(-0.08em); }
+
+/* numbers back in the earlier light serif; labels in Cormorant Garamond */
+.cd__num, .event__day-num { font-family: "Noto Serif Display", Georgia, serif !important; font-weight: 300 !important; }
+.cd__lbl { font: 400 16px/1.2 var(--serif); letter-spacing: .02em; text-transform: none; color: var(--white); }
+
+/* two-line texts (gift note, thank-you message): each line stays whole, like the mockup */
+.two-lines { white-space: pre; max-width: none; }
+.gift__note { font-size: min(4.3vw, 19px); }
+.closing__msg { font-size: min(4.7vw, 19px); }
+/* dress code: the note sits under the title, above the colours */
+.dress__note { margin: -14px auto 30px; }
