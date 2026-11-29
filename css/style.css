@@ -478,8 +478,9 @@ body { font-family: var(--serif); }
 /* --- round 2 adjustments --- */
 /* cover: names 10% smaller; guest name sits closer to the button */
 .cover__names { font-size: min(10.4vw, 45px); }
-.monogram--cover { margin: 40px auto 76px; }
-.cover .btn { margin-top: 18px; }
+.monogram--cover { margin: 40px auto 104px; }
+.cover__guest { margin: 0; }
+.cover .btn { margin-top: 16px; }
 
 /* quote in Playwrite AU SA, 15% bigger than before */
 .verse p { font-family: "Playwrite AU SA", "Tangerine", cursive; font-weight: 300; font-size: min(3.65vw, 16px); line-height: 1.8; }   /* largest size that keeps the 6 lines on phones */
