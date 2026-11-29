@@ -14,7 +14,7 @@
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500&family=Noto+Serif+Display:wght@300&family=Playwrite+AU+SA:wght@100..400&display=swap" rel="stylesheet">
   <link rel="preload" href="assets/fonts/Parisienne.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fonts/CormorantGaramond.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="css/style.css">
@@ -48,7 +48,6 @@
 
     <!-- HERO -->
     <section class="sec sec--hero" id="home">
-      <p class="monogram monogram--hero" aria-hidden="true"><span data-initial="bride"></span><span data-initial="groom"></span></p>
       <p class="kicker">Ring dlaha Ning dlaha</p>
       <h2 class="hero__names"><span data-text="bride.nickname"></span> &amp; <span data-text="groom.nickname"></span></h2>
       <p class="hero__date" data-text="__dateLong"></p>
@@ -116,8 +115,8 @@
     <!-- DRESS CODE -->
     <section class="sec" id="dresscode" aria-labelledby="dressTitle">
       <h2 class="title reveal" id="dressTitle"><span class="title__script">Dress</span><span class="title__caps">Code</span></h2>
+      <p class="body dress__note reveal" data-text="dressCode.note"></p>
       <div class="swatches reveal" id="swatches"></div>
-      <p class="body reveal" data-text="dressCode.note"></p>
     </section>
 
     <!-- GALLERY -->
@@ -183,7 +182,7 @@
     <!-- GIFT -->
     <section class="sec" id="gift" aria-labelledby="giftTitle">
       <h2 class="title reveal" id="giftTitle"><span class="title__script">Wedding</span><span class="title__caps">Gift</span></h2>
-      <p class="body reveal" data-text="gifts.note"></p>
+      <p class="body two-lines gift__note reveal" data-text="gifts.note"></p>
       <div class="banks" id="banks"></div>
       <div class="send glass reveal" id="sendBlock">
         <p class="send__title">Sending a parcel?</p>
@@ -205,7 +204,7 @@
     <!-- THANK YOU -->
     <section class="sec sec--closing" id="closing">
       <h2 class="title reveal"><span class="title__script">Thank</span><span class="title__caps">You</span></h2>
-      <p class="body closing__msg reveal" data-text="closing.message"></p>
+      <p class="body two-lines closing__msg reveal" data-text="closing.message"></p>
       <div class="closing__sign reveal">
         <p class="closing__line" data-text="closing.withLove"></p>
         <p class="closing__names" data-text="closing.names"></p>
