@@ -506,3 +506,21 @@ body { font-family: var(--serif); }
 #dresscode .dress__note { font-size: min(3.65vw, 16px); }
 .event__session .event__name { margin: 0; line-height: 1.05; }
 .event__session .event__time { line-height: 1.05; margin-top: 4px; }
+.event__session .event__time { font-family: "Noto Serif Display", Georgia, serif; font-weight: 300; }   /* same font as the other numbers */
+/* Save the Date card: smaller times; December, Located at and the buttons in Garamond */
+.event__session .event__time { font-size: 18px; }
+.event__month { font-style: normal; }
+.event__at { font: 400 17px/1.3 var(--serif); letter-spacing: 0; }
+.event__btns .btn { font-family: var(--serif); font-size: 17px; font-weight: 500; letter-spacing: .02em; }
+
+/* all text inside the cards in Garamond (numbers keep their own font) */
+.small, .field label, .field legend, .field__note, .field__err, .form__status { font-family: var(--serif); font-size: 17px; letter-spacing: .01em; }
+.field label, .field legend { font-weight: 500; }
+.choice__opt span { font-family: var(--serif); font-size: 18px; }
+.field input[type="text"], .field textarea { font-family: var(--serif); font-size: 18px; }
+.stepper input { font-family: "Noto Serif Display", Georgia, serif; font-weight: 300; font-size: 18px; }
+.bank__name { font: 600 17px/1 var(--serif); letter-spacing: .12em; }
+.wish__name { font: 600 17px/1.3 var(--serif); letter-spacing: .01em; }
+.btn { font-family: var(--serif); font-size: 17px; font-weight: 500; letter-spacing: .03em; }
+.btn--sm { font-size: 16px; }
+.bank__num { font-family: "Noto Serif Display", Georgia, serif; font-weight: 300; font-size: 28px; }
