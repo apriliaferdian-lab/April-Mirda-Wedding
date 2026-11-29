@@ -35,10 +35,10 @@ window.WEDDING = {
   },
   /* ---------- Opening words ---------- */
    verse: {
-    text: "“If there's any kind of magic in this world, it must be in the attempt of understanding someone, sharing something...\n\nI know, it's almost impossible to succeed, but... who cares, really? The answer must be in the attempt.”",
+    text: "“If there's any kind of magic in this world,\nit must be in the attempt of understanding someone,\nsharing something...\nI know it's almost impossible to succeed,\nbut... who cares, really?\nThe answer must be in the attempt.”",   // \n = new line
     source: "Before Sunrise (1995)"
   },
-  intro: "We are beginning a new chapter of our lives, and we would be so happy to share this moment with our family and friends. With joy, we invite you to celebrate our wedding.",
+  intro: "We are beginning a new chapter of our lives, and we would be so happy to share this moment with our family and friends.\n\nWith joy, we invite you to celebrate our wedding.",   // \n\n = new paragraph
   countdownNote: "Every passing day brings us closer to our forever. Thank you for the love and prayers that brought us here.",
 
   /* ---------- The event ----------
@@ -86,7 +86,7 @@ window.WEDDING = {
   /* ---------- Gifts ---------- */
   gifts: {
     title: "Wanna give us some gifts?",
-    note: "Your presence and prayers are the greatest gift. But if you'd like to send a token of love, here's how.",
+    note: "Your presence and prayers are the greatest gift.\nBut if you'd like to send a token of love, here's how.",
     banks: [
       { bank: "BCA", number: "5660476247", holder: "Mirda Alfian Dwi Cahyono" },
       { bank: "CIMB Niaga", number: "706461211500", holder: "Aprilia F Ferdian" }
@@ -103,7 +103,8 @@ window.WEDDING = {
      While it's empty, the form works in demo mode and nothing is saved. */
   rsvp: {
     scriptUrl: "https://script.google.com/macros/s/AKfycbx1W7RKVixX7WUzEwKKnrmuUDzxhjlQBVEsVHtyT6cGNb3sPR-i4u__1zK0U0ZqhY3I/exec",
-    note: "Kindly let us know the latest by 19 December 2026.",
+    note: "Kindly let us know the latest by",
+    noteDate: "19 December 2026",          // shown in bold on its own line
     maxGuests: 2,
     refreshSeconds: 30
   },
@@ -132,7 +133,7 @@ window.WEDDING = {
   /* ---------- Closing ---------- */
     closing: {
     message: "It would be our greatest honour and happiness to have you with us on our wedding day.",
-    withLove: "with love,",
+    withLove: "With love,",
     names: "April & Mirda",
     families: "and both families"
   }
