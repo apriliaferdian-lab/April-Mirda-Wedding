@@ -376,3 +376,101 @@ body.is-locked .page { opacity: 0; visibility: hidden; }
 .closing__sign { margin-top: 56px; }
 .closing__line { margin: 0; font: italic 300 19px/1.4 var(--display); color: var(--soft); }
 .closing__sign .closing__names { margin: 6px 0 10px; }
+
+/* =========================================================
+   TYPOGRAPHY FROM THE MOCKUP
+   Parisienne  → names + the script word of each title
+   Thornfield  → capital words, full names, guest name
+   Tangerine   → the opening quote
+   Cormorant Garamond → everything else (bold for parents, dates)
+   Sizes: body 19px · quote 25 · title script 42 · title caps 62 · names 60
+   ========================================================= */
+@font-face { font-family: "Cormorant Garamond"; src: url("../assets/fonts/CormorantGaramond.woff2") format("woff2"); font-weight: 300 700; font-style: normal; font-display: swap; }
+@font-face { font-family: "Cormorant Garamond"; src: url("../assets/fonts/CormorantGaramond-Italic.woff2") format("woff2"); font-weight: 300 700; font-style: italic; font-display: swap; }
+@font-face { font-family: "Parisienne"; src: url("../assets/fonts/Parisienne.woff2") format("woff2"); font-display: swap; }
+@font-face { font-family: "Tangerine"; src: url("../assets/fonts/Tangerine.woff2") format("woff2"); font-display: swap; }
+@font-face { font-family: "Thornfield"; src: url("../assets/fonts/Thornfield.woff2") format("woff2"); font-display: swap; }
+
+:root {
+  --script: "Parisienne", cursive;
+  --serif: "Cormorant Garamond", Garamond, Georgia, serif;
+  --display: "Cormorant Garamond", Garamond, Georgia, serif;   /* italic accents now use Cormorant */
+  --caps: "Thornfield", "Cormorant Garamond", Georgia, serif;   /* to switch to a free font later: replace "Thornfield" here (e.g. with "Italiana") */
+  --quote: "Tangerine", "Cormorant Garamond", cursive;
+}
+body { font-family: var(--serif); }
+
+/* section titles: Parisienne word sitting on a Thornfield capital word */
+.title__script { font: 400 42px/1 var(--script); }
+.title__caps { margin-top: -6px; font: 400 62px/1 var(--caps); text-transform: uppercase; letter-spacing: 0; }
+.title--row { flex-direction: row; justify-content: center; align-items: baseline; gap: 12px; flex-wrap: nowrap; }
+.title--row .title__caps { margin-top: 0; font-size: clamp(44px, 14vw, 62px); }
+.title--row .title__script { font-size: clamp(30px, 9.5vw, 42px); }
+.sec--story .title__script { font-size: 42px; }
+
+/* cover */
+.cover .kicker, .kicker { font: 400 19px/1.3 var(--serif); letter-spacing: 0; }
+.cover__names { margin: 4px 0 0; font: 400 clamp(44px, 13vw, 50px)/1.15 var(--script); letter-spacing: 0; }
+.monogram--cover { display: block; margin: 40px auto 44px; }
+.monogram--cover .monogram__img { height: 92px; }
+.cover__to { margin: 0; font: 500 19px/1.3 var(--serif); }
+.cover__guest-name { margin: 8px 0 0; font: 400 clamp(40px, 13vw, 62px)/1.05 var(--caps); letter-spacing: .01em; }
+
+/* opening screen */
+.monogram--hero { display: block; margin: 0 auto 44px; font-size: 48px; }
+.monogram--hero .monogram__img { height: 64px; }
+.hero__names { margin: 6px 0 6px; font: 400 clamp(46px, 15vw, 60px)/1.15 var(--script); letter-spacing: 0; }
+.hero__date { font: 600 19px/1.3 var(--serif); }
+
+/* quote */
+.verse { max-width: 27ch; }
+.verse p { font: 400 25px/1.3 var(--quote); white-space: pre-line; }
+.verse cite { font: 700 19px/1.3 var(--serif); letter-spacing: 0; color: var(--white); }
+
+/* intro: two paragraphs (a blank line in config.js = new paragraph) */
+.intro { font: 400 19px/1.55 var(--serif); color: var(--white); white-space: pre-line; max-width: 31ch; }
+
+/* bride & groom */
+.person__name { margin: 0 0 12px; font: 400 clamp(26px, 8.6vw, 36px)/1.1 var(--caps); text-transform: uppercase; letter-spacing: .01em; }
+.person__label { margin: 0; font: 400 19px/1.4 var(--serif); color: var(--white); }
+.person__parents { margin: 2px auto 0; font: 700 19px/1.4 var(--serif); max-width: 30ch; }
+
+/* countdown numbers and the event date in the same capital style */
+.cd__num { font: 400 clamp(40px, 12vw, 52px)/1 var(--caps); }
+.event__day-num { font: 400 64px/1 var(--caps) !important; }
+
+/* body copy everywhere */
+.body, .wish__msg, .slide__p, .event__addr, .bank__holder { font-family: var(--serif); }
+.body { font-size: 19px; line-height: 1.5; color: var(--white); white-space: pre-line; max-width: 34ch; }
+#dresscode .body { font-size: 17px; }
+.swatch__name { font: 400 19px/1.2 var(--serif); }
+.swatch__chip { width: 60px; height: 60px; border: 0; box-shadow: none; }
+
+/* RSVP: sentence, then the date in bold on its own line */
+.rsvp__note { white-space: normal; margin: -10px auto 20px; font-size: 19px; line-height: 1.35; }
+.rsvp__note strong { font-weight: 700; }
+
+/* guest book counter */
+#wishCount { font: 400 19px/1.4 var(--serif); letter-spacing: 0; color: var(--white); }
+
+/* thank you */
+.closing__msg { line-height: 1.35; }
+.closing__line { font: 400 19px/1.4 var(--serif); color: var(--white); }
+.closing__sign .closing__names { margin: 10px 0 12px; font: 400 clamp(46px, 15vw, 60px)/1.1 var(--script); }
+
+/* --- phone fit for the mockup sizes --- */
+/* names always on one line: scale with the screen, never above 60px */
+.hero__names, .closing__sign .closing__names { font-size: min(12.2vw, 60px); white-space: nowrap; }
+.cover__names { font-size: min(11.6vw, 50px); white-space: nowrap; }
+/* quote: full width so each of your lines stays one line */
+.verse { max-width: none; }
+.verse p { font-size: min(6.3vw, 25px); }
+/* dress code: two rows of four, like the mockup */
+.swatches { display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px 6px; }
+.swatch { flex: none; }
+.swatch__chip { width: min(15vw, 60px); height: min(15vw, 60px); }
+.swatch__name { font-size: min(4.6vw, 19px); white-space: nowrap; }
+/* cover: everything centred on the screen, like the mockup */
+.cover { align-items: center; }
+.cover__inner { padding: calc(32px + env(safe-area-inset-top)) var(--pad) calc(32px + env(safe-area-inset-bottom)); }
+.cover .btn { margin-top: 36px; }
