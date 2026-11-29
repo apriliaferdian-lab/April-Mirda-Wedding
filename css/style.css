@@ -502,3 +502,7 @@ body { font-family: var(--serif); }
 .closing__msg { font-size: min(4.7vw, 19px); }
 /* dress code: the note sits under the title, above the colours */
 .dress__note { margin: -14px auto 30px; }
+/* dress code note on two lines; Akad / Resepsi closer to their times */
+#dresscode .dress__note { font-size: min(3.65vw, 16px); }
+.event__session .event__name { margin: 0; line-height: 1.05; }
+.event__session .event__time { line-height: 1.05; margin-top: 4px; }
