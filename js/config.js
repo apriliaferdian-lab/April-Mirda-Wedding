@@ -137,7 +137,7 @@ window.WEDDING = {
     names: "April & Mirda",
     families: "and both families",
     quote: "“The best thing to hold onto in life is each other.”",
-    quoteBy: "— Audrey Hepburn"
+    quoteBy: "Audrey Hepburn"
   },
 
   // Small print at the very bottom of the invitation
