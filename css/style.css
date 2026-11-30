@@ -160,7 +160,7 @@ body.is-locked .page { opacity: 0; visibility: hidden; }   /* hidden behind the 
 .verse { margin: 0 auto 48px; }
 .verse p, .closing__quote p { margin: 0 0 14px; font: 300 min(3.65vw, 16px)/1.8 var(--quote); white-space: pre-line; }
 .verse cite, .closing__quote cite { font: 700 19px/1.3 var(--serif); color: var(--grey); }   /* quote source in grey */
-.intro { margin: 0 auto; max-width: 31ch; font: 400 19px/1.55 var(--serif); color: var(--white); white-space: pre-line; }   /* a blank line in config.js = new paragraph */
+.intro { margin: 0 auto; max-width: none; font: 400 min(4.3vw, 19px)/1.55 var(--serif); color: var(--white); white-space: pre; }   /* your own line breaks, each line kept whole */   /* a blank line in config.js = new paragraph */
 
 /* Bride & groom */
 .portrait {
