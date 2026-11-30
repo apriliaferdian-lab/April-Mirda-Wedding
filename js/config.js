@@ -38,7 +38,7 @@ window.WEDDING = {
     text: "“If there's any kind of magic in this world,\nit must be in the attempt of\nunderstanding someone, sharing something…\n\nI know, it's almost impossible to succeed,\nbut who cares, really?\nThe answer must be in the attempt.”",   // \n = new line
     source: "Before Sunrise (1995)"
   },
-  intro: "We are beginning a new chapter of our lives, and we would be so happy to share this moment with our family and friends.\n\nWith joy, we invite you to celebrate our wedding.",   // \n\n = new paragraph
+   intro: "We are beginning a new chapter of our lives,\nand we would be so happy to share\nthis moment with our family and friends.\n\nWith joy, we invite you to celebrate our wedding.",   // \n = new line, \n\n = new paragraph
   countdownNote: "Every passing day brings us closer to our forever. Thank you for the love and prayers that brought us here.",
 
   /* ---------- The event ----------
