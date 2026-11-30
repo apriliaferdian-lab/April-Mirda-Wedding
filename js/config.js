@@ -48,8 +48,8 @@ window.WEDDING = {
   event: {
     title: "The Wedding of April & Mirda",
     sessions: [
-      { name: "Akad Nikah", start: "2026-12-26T13:00:00+07:00", end: "2026-12-26T14:30:00+07:00", akadOnly: true },
-      { name: "Resepsi",    start: "2026-12-26T14:30:00+07:00", end: "2026-12-26T17:00:00+07:00" }
+      { name: "Akad Nikah", start: "2026-12-26T12:30:00+07:00", end: "2026-12-26T14:00:00+07:00", akadOnly: true },
+      { name: "Resepsi",    start: "2026-12-26T14:00:00+07:00", end: "2026-12-26T17:00:00+07:00" }
     ],
     venueName: "Garpoo Batam",
     venueAddress: "Batam, Kepulauan Riau",
