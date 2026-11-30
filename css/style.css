@@ -338,11 +338,11 @@ body.is-locked .page { opacity: 0; visibility: hidden; }   /* hidden behind the 
 /* Thank you: message, a gap, then the sign-off */
 .sec--closing { min-height: 90svh; display: flex; flex-direction: column; justify-content: center; padding-bottom: calc(140px + env(safe-area-inset-bottom)); }
 .closing__msg { margin-bottom: 0; font-size: min(4.7vw, 19px); line-height: 1.35; }
-/* closing quote: same space above and below as the opening quote has around the monogram */
-.closing__quote { margin: 117px 0 0; }
+/* message, sign-off, then the closing quote: the same space between them as the opening quote has around the monogram */
+.closing__quote { margin: 111px 0 0; }
 .closing__quote p { margin-bottom: 4px; font-size: min(3.4vw, 15.5px); line-height: 1.4; white-space: nowrap; }   /* one line, the source right below */
-.closing__sign { margin-top: 110px; }
-.closing__line { margin: 0; font: 400 19px/1.4 var(--serif); color: var(--white); }
+.closing__sign { margin-top: 113px; }
+.closing__line { margin: 0; font: 400 min(4.7vw, 19px)/1.4 var(--serif); color: var(--white); }   /* same size as the thank-you message */
 .closing__names { margin: 0 0 5px; font: 400 min(12.2vw, 60px)/1.1 var(--script); white-space: nowrap; text-shadow: var(--shadow); }
 .credits { margin-top: 72px; }   /* small print at the very bottom */
 .credits p { margin: 0; font: 400 14px/1.6 var(--serif); color: var(--grey); }
