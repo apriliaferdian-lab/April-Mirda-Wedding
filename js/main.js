@@ -568,7 +568,7 @@
   setInterval(function () { if (!document.hidden) loadWishes(false); }, (C.rsvp.refreshSeconds || 30) * 1000);
 
   /* ---------- Numbers inside text use the number font ---------- */
-  $$(".slide__p, .credits p").forEach(numify);   // not in the hero, the quote or the RSVP section
+  $$(".credits p").forEach(numify);   // not in the hero, the quote or the RSVP section
 
   /* ---------- Reveal on scroll + active dock item ---------- */
   if ("IntersectionObserver" in window) {
