@@ -7,6 +7,19 @@
   var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
   function get(path) { return path.split(".").reduce(function (o, k) { return o == null ? undefined : o[k]; }, C); }
   function el(tag, cls, text) { var n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; }
+  // Numbers inside a sentence (dates, times, years) get the number font: each run of digits is wrapped in <span class="num">
+  function numify(node) {
+    var w = document.createTreeWalker(node, NodeFilter.SHOW_TEXT), list = [], t;
+    while ((t = w.nextNode())) if (/\d/.test(t.nodeValue) && !t.parentNode.closest(".num")) list.push(t);
+    list.forEach(function (t) {
+      var f = document.createDocumentFragment();
+      t.nodeValue.split(/(\d+(?:[.:]\d+)*)/).forEach(function (part, i) {
+        if (!part) return;
+        f.appendChild(i % 2 ? el("span", "num", part) : document.createTextNode(part));
+      });
+      t.parentNode.replaceChild(f, t);
+    });
+  }
   function fmt(d, opts) { return new Intl.DateTimeFormat("en-GB", Object.assign({ timeZone: TZ }, opts)).format(d); }
   function hm(d) { return fmt(d, { hour: "2-digit", minute: "2-digit", hour12: false }).replace(":", "."); }
 
@@ -536,7 +549,8 @@
     var k = (w.name + "|" + w.message).toLowerCase(); if (seen[k]) return; seen[k] = 1;
     var li = el("li", "wish" + (prepend ? " wish--new" : ""));
     var head = el("p", "wish__name");
-    head.appendChild(el("span", null, w.name)); head.appendChild(el("span", "wish__when", ago(w.time)));
+    var when = el("span", "wish__when", ago(w.time)); numify(when);
+    head.appendChild(el("span", null, w.name)); head.appendChild(when);
     li.appendChild(head); li.appendChild(el("p", "wish__msg", "“" + w.message + "”"));
     if (prepend) list.insertBefore(li, list.firstChild); else list.appendChild(li);
     total++; count();
@@ -552,6 +566,9 @@
   }
   loadWishes(true);
   setInterval(function () { if (!document.hidden) loadWishes(false); }, (C.rsvp.refreshSeconds || 30) * 1000);
+
+  /* ---------- Numbers inside text use the number font ---------- */
+  $$(".slide__p, .credits p").forEach(numify);   // not in the hero, the quote or the RSVP section
 
   /* ---------- Reveal on scroll + active dock item ---------- */
   if ("IntersectionObserver" in window) {
