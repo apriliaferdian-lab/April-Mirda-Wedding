@@ -122,7 +122,7 @@ window.WEDDING = {
                                 // (the floating button mutes/unmutes it). Ignored if "music" below is set.
 
     gallery: [],               // photo grid — empty = hidden (the gallery video replaces it)
-   coverflow: ["assets/images/gallery-1.jpg", "assets/images/gallery-2.jpg", "assets/images/gallery-3.jpg", "assets/images/gallery-4.jpg", "assets/images/gallery-5.jpg", "assets/images/gallery-6.jpg"],
+   coverflow: ["assets/images/gallery-1.jpg", "assets/images/gallery-2.jpg", "assets/images/gallery-3.jpg", "assets/images/gallery-4.jpg", "assets/images/gallery-5.jpg", "assets/images/gallery-6.jpg", "assets/images/gallery-7.jpg", "assets/images/gallery-8.jpg", "assets/images/gallery-9.jpg", "assets/images/gallery-10.jpg", "assets/images/gallery-11.jpg", "assets/images/gallery-12.jpg", "assets/images/gallery-13.jpg", "assets/images/gallery-14.jpg", "assets/images/gallery-15.jpg", "assets/images/gallery-16.jpg", "assets/images/gallery-17.jpg", "assets/images/gallery-18.jpg", "assets/images/gallery-19.jpg", "assets/images/gallery-20.jpg", "assets/images/gallery-21.jpg", "assets/images/gallery-22.jpg", "assets/images/gallery-23.jpg", "assets/images/gallery-24.jpg", "assets/images/gallery-25.jpg", "assets/images/gallery-26.jpg", "assets/images/gallery-27.jpg", "assets/images/gallery-28.jpg", "assets/images/gallery-29.jpg", "assets/images/gallery-30.jpg"],
     video: "",   // designed motion gallery: silent, autoplays, loops
     videoPoster: "",           // optional still shown before the gallery video loads
     youtubeId: "",             // alternative to a video file (overrides "video")
