@@ -290,11 +290,15 @@
     photos.forEach(function (src, i) {
       var b = el("button", "cf__item"); b.type = "button"; b.setAttribute("aria-label", "Photo " + (i + 1) + " of " + n);
       var img = el("img"); img.src = src; img.alt = "Pre-wedding photo " + (i + 1); img.loading = i < 3 || i === n - 1 ? "eager" : "lazy"; img.decoding = "async"; img.draggable = false;
-      b.appendChild(img); stage.appendChild(b); items.push(b);
-      var d = el("button", "cf__dot"); d.type = "button"; d.setAttribute("aria-label", "Go to photo " + (i + 1));
-      d.addEventListener("click", function () { goTo(i); pauseAuto(); });
-      dots.appendChild(d);
+           b.appendChild(img); stage.appendChild(b); items.push(b);
     });
+    // Only 5 dots, whatever the number of photos: the row of dots follows the current photo (like Instagram)
+    var DOTS = Math.min(n, 5), dotEls = [], lastCur = -1;
+    for (var k = 0; k < DOTS; k++) {
+      var d = el("button", "cf__dot"); d.type = "button";
+      d.addEventListener("click", function () { goTo(+this.dataset.i); pauseAuto(); });
+      dots.appendChild(d); dotEls.push(d);
+    }
     var still = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     var pos = 0, target = 0, gap = 0, dragging = false, visible = false, hover = false, resumeAt = 0, nextAuto = 0, running = false;
     function mod(x) { return ((x % n) + n) % n; }
@@ -315,7 +319,15 @@
         it.tabIndex = ad < 0.5 ? 0 : -1;
       });
       var cur = mod(Math.round(pos));
-      $$(".cf__dot", dots).forEach(function (d, i) { d.classList.toggle("is-on", i === cur); d.setAttribute("aria-current", i === cur ? "true" : "false"); });
+      if (cur !== lastCur) {
+        lastCur = cur;
+        var first = Math.max(0, Math.min(cur - 2, n - DOTS));   // current photo sits on the middle dot, except near the start and end
+        dotEls.forEach(function (d, k) {
+          var i = first + k;
+          d.dataset.i = i; d.setAttribute("aria-label", "Go to photo " + (i + 1) + " of " + n);
+          d.classList.toggle("is-on", i === cur); d.setAttribute("aria-current", i === cur ? "true" : "false");
+        });
+      }
     }
     function goTo(i) { target = Math.round(pos) + wrapDist(i - Math.round(pos)); kick(); }   // shortest path
     function step(k) { target = Math.round(target) + k; kick(); }
