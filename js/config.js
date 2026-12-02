@@ -27,9 +27,9 @@ window.WEDDING = {
     subtitle: "of April & Mirda",
     paragraphs: [
       "What began with a match on Bumble in July 2023 became a journey neither of us could have imagined.",
-      "From a missed flight and a rather unusual gift of Cosmos potting mix to their first meeting in Batam, our story has been filled with little surprises, long-distance goodbyes, shared adventures, and countless reasons to choose each other.",
+      "From a missed flight and a rather unusual gift of Cosmos potting mix to our first meeting in the airport, our story has been filled with little surprises, long-distance goodbyes, shared adventures, and countless reasons to choose each other.",
       "Through life's unexpected turns, we learned that love is not only about being together in the happiest moments, but also about showing up, staying, and finding strength in one another when things get difficult.",
-      "And then came a bouquet, caught by Mirda at April's brother's wedding and handed to April. Perhaps a little preview of the day they would begin their own forever.",
+      "And then came a bouquet, caught by Mirda at April's brother's wedding and handed to April. Perhaps a little preview of the day we would begin our own forever.",
       "Today, we're turning the page to our most beautiful chapter yet."
     ]
   },
