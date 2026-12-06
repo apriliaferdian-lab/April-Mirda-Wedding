@@ -35,7 +35,7 @@ function setup() {
   let photos = ss.getSheetByName(SHEET.PHOTOS) || ss.insertSheet(SHEET.PHOTOS);
   photos.getRange(1, 1, 1, HEADERS.length).setValues([HEADERS]).setFontWeight('bold').setBackground('#efe8da');
   photos.setFrozenRows(1);
-  photos.getRange(2, COL.hidden, 5000, 1).insertCheckboxes();
+  // No pre-filled checkboxes here: they count as filled rows and push new photos to the bottom.
   photos.getRange(2, COL.takenAt, 5000, 2).setNumberFormat('dd/MM HH:mm:ss');
   photos.setColumnWidth(COL.url, 280);
 
@@ -54,6 +54,22 @@ function setup() {
   }
   Logger.log('✅ Setup done. Drive folder: ' + folder.getUrl());
   Logger.log('Now: Deploy → New deployment → Web app → Execute as Me, Anyone → copy /exec URL into config.js');
+}
+
+/* Run once if photos were landing at the bottom of the sheet (row 5000+).
+   Moves every photo row back up under the header and removes the empty checkboxes. */
+function repairSheet() {
+  const sheet = sheet_(SHEET.PHOTOS);
+  const last = sheet.getLastRow();
+  if (last < 2) { Logger.log('Nothing to repair.'); return; }
+  const range = sheet.getRange(2, 1, last - 1, HEADERS.length);
+  const rows = range.getValues().filter((r) => r[COL.fileId - 1]);
+  range.clearContent().clearDataValidations();
+  if (rows.length) {
+    sheet.getRange(2, 1, rows.length, HEADERS.length).setValues(rows);
+    sheet.getRange(2, COL.hidden, rows.length, 1).setDataValidation(checkbox_());
+  }
+  Logger.log('✅ Repaired. ' + rows.length + ' photo rows now start at row 2.');
 }
 
 /* ================================ endpoints ================================= */
@@ -115,7 +131,14 @@ function upload_(b) {
   try { file.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW); } catch (e) { /* inherits folder */ }
   file.setDescription('Taken by ' + guest);
 
-  sheet.appendRow([taken, new Date(), guest, shotId, file.getId(), deviceId, isTest, file.getUrl(), orient]);
+  const lock = LockService.getScriptLock();
+  lock.waitLock(20000);
+  try {
+    sheet.appendRow([taken, new Date(), guest, shotId, file.getId(), deviceId, isTest, file.getUrl(), orient]);
+    sheet.getRange(sheet.getLastRow(), COL.hidden).setDataValidation(checkbox_()); // tickable "hidden" box, keeps its value
+  } finally {
+    lock.releaseLock();
+  }
 
   cache.put('shot_' + shotId, file.getId(), 21600);
   cache.put('dev_' + deviceId, String(count + 1), 21600);
@@ -182,6 +205,10 @@ function countDevice_(sheet, deviceId) {
   const last = sheet.getLastRow();
   if (last < 2) return 0;
   return sheet.getRange(2, COL.deviceId, last - 1, 1).createTextFinder(deviceId).matchEntireCell(true).findAll().length;
+}
+
+function checkbox_() {
+  return SpreadsheetApp.newDataValidation().requireCheckbox().build();
 }
 
 function clean_(v, max) {
