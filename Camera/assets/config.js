@@ -12,7 +12,7 @@ window.CAMERA_CONFIG = {
   /* Monogram: assets/monogram.png (white on transparent). The pages recolour it automatically. */
   DATE_LABEL: "26 · 12 · 2026 — Garpoo Batam",
   DATE_STAMP: "26 12 '26",          // orange date imprint burned into every photo
-  CAMERA_URL: "https://aprilandmirda.madebycura.co/camera/",   // used for QR codes
+  CAMERA_URL: "https://aprilandmirda.madebycura.co/Camera/",   // used for QR codes
   INVITE_URL: "https://aprilandmirda.madebycura.co/",
 
   /* --- Film roll -------------------------------------------------------- */
