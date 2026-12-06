@@ -19,10 +19,11 @@
     closed: $('#closed'), closedMsg: $('#closedMsg'),
     done: $('#done'), doneMsg: $('#doneMsg'),
     denied: $('#denied'), retryBtn: $('#retryBtn'), fallbackBtn: $('#fallbackBtn'),
-    fileInput: $('#fileInput'), demoBadge: $('#demoBadge'),
+    fileInput: $('#fileInput'), demoBadge: $('#demoBadge'), zoom: $('#zoom'),
   };
 
   let stream = null, facing = 'environment', flashOn = false, torchOK = false;
+  let zoom = 1, zoomHW = false, zoomMax = 3, zoomPending = false;
   let busy = false, cameraWanted = false, usingFallback = false, wakeLock = null, audioCtx = null;
   let used = Number(Store.get(KEY + 'used', 0)) || 0;
   const left = () => Math.max(0, TOTAL - used);
@@ -121,13 +122,13 @@
       return enableFallback();
     }
     el.video.srcObject = stream;
-    el.video.classList.toggle('mirror', facing === 'user');
     try { await el.video.play(); } catch (e) {}
     el.vf.classList.add('live');
     hide(el.placeholder);
     const track = stream.getVideoTracks()[0];
     const caps = track && track.getCapabilities ? track.getCapabilities() : {};
     torchOK = !!caps.torch;
+    setupZoom(caps);
     requestWakeLock();
   }
 
@@ -144,6 +145,7 @@
     el.placeholder.innerHTML = '<strong>Mode kamera HP</strong><span>Ketuk tombol rana untuk membuka kamera bawaan ponselmu.</span>';
     show(el.placeholder);
     el.flip.disabled = true; el.flash.disabled = true;
+    el.zoom.classList.add('hidden');
   }
 
   async function requestWakeLock() {
@@ -154,6 +156,73 @@
     const track = stream && stream.getVideoTracks()[0];
     if (!track) return;
     try { await track.applyConstraints({ advanced: [{ torch: on }] }); } catch (e) {}
+  }
+
+  /* --------------------------------------------------------------- zoom */
+  function setupZoom(caps) {
+    const z = caps && caps.zoom;
+    zoomHW = !!(z && z.max > 1);
+    zoomMax = zoomHW ? Math.min(z.max, 5) : (facing === 'user' ? 2 : 3);
+    zoom = 1;
+    if (zoomHW) applyHWZoom(Math.max(1, z.min || 1));
+    applyVideoTransform();
+    updateZoomUI();
+    el.zoom.classList.remove('hidden');
+  }
+
+  function setZoom(z) {
+    zoom = Math.min(zoomMax, Math.max(1, Math.round(z * 10) / 10));
+    if (zoomHW) applyHWZoom(zoom);
+    applyVideoTransform();
+    updateZoomUI();
+  }
+
+  function applyHWZoom(z) {
+    if (zoomPending) return; // one constraint change at a time keeps pinching smooth
+    const track = stream && stream.getVideoTracks()[0];
+    if (!track) return;
+    zoomPending = true;
+    track.applyConstraints({ advanced: [{ zoom: z }] }).catch(() => {}).finally(() => {
+      zoomPending = false;
+      if (Math.abs(z - zoom) > 0.05 && zoom >= 1) applyHWZoom(zoom); // catch up with the latest pinch
+    });
+  }
+
+  function applyVideoTransform() {
+    const s = zoomHW ? 1 : zoom;
+    const mx = facing === 'user' ? -s : s;
+    el.video.style.transform = `scale(${mx}, ${s})`;
+  }
+
+  function updateZoomUI() {
+    const presets = [1, 2, 3].filter((p) => p <= zoomMax + 0.01);
+    const active = presets.filter((p) => p <= zoom + 0.05).pop();
+    el.zoom.querySelectorAll('button').forEach((b) => {
+      const p = Number(b.dataset.z);
+      b.hidden = !presets.includes(p);
+      const on = p === active;
+      b.classList.toggle('on', on);
+      b.textContent = on && Math.abs(zoom - p) > 0.05 ? `${zoom.toFixed(1)}×` : `${p}×`;
+    });
+  }
+
+  function bindZoom() {
+    el.zoom.addEventListener('click', (e) => {
+      const b = e.target.closest('button[data-z]');
+      if (!b) return;
+      setZoom(Number(b.dataset.z)); vibrate(8);
+    });
+    let d0 = 0, z0 = 1;
+    const dist = (t) => Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY);
+    el.vf.addEventListener('touchstart', (e) => {
+      if (e.touches.length === 2) { d0 = dist(e.touches); z0 = zoom; }
+    }, { passive: true });
+    el.vf.addEventListener('touchmove', (e) => {
+      if (e.touches.length !== 2 || !d0) return;
+      e.preventDefault();
+      setZoom(z0 * dist(e.touches) / d0);
+    }, { passive: false });
+    el.vf.addEventListener('touchend', (e) => { if (e.touches.length < 2) d0 = 0; });
   }
 
   /* ------------------------------------------------------------ capture */
@@ -172,6 +241,7 @@
     const r = el.vf.clientWidth / el.vf.clientHeight;
     let cw, ch;
     if (vw / vh > r) { ch = vh; cw = vh * r; } else { cw = vw; ch = vw / r; }
+    if (!zoomHW && zoom > 1) { cw /= zoom; ch /= zoom; } // digital zoom = centre crop, matches the preview
     return drawToCanvas(v, (vw - cw) / 2, (vh - ch) / 2, cw, ch);
   }
 
@@ -405,6 +475,7 @@
   /* --------------------------------------------------------------- init */
   function bind() {
     el.shutter.addEventListener('click', shoot);
+    bindZoom();
     el.flip.addEventListener('click', () => {
       facing = facing === 'environment' ? 'user' : 'environment';
       el.flip.classList.add('spin'); setTimeout(() => el.flip.classList.remove('spin'), 450);

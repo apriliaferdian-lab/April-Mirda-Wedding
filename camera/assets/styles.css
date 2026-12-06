@@ -77,7 +77,19 @@ a { color: inherit; text-decoration: none; }
   filter: contrast(1.06) saturate(1.08) sepia(.12) brightness(1.02); /* live preview of the film look */
 }
 .viewfinder.live video { opacity: 1; }
-.viewfinder video.mirror { transform: scaleX(-1); }
+.viewfinder { touch-action: none; }
+.viewfinder video { transform-origin: 50% 50%; }
+.zoom {
+  position: absolute; left: 50%; bottom: calc(6.5% + 34px); z-index: 2; transform: translateX(-50%);
+  display: flex; gap: 4px; padding: 4px; border-radius: 99px; background: rgba(0, 0, 0, .38);
+  backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+}
+.zoom button {
+  min-width: 34px; height: 34px; padding: 0 6px; border-radius: 99px; font-size: 12px; font-weight: 500; letter-spacing: .02em;
+  color: var(--ivory); background: rgba(255, 255, 255, .08); transition: background .2s, color .2s, transform .2s;
+}
+.zoom button.on { background: rgba(247, 242, 232, .94); color: var(--ink); min-width: 44px; }
+.zoom button:active { transform: scale(.92); }
 .vf-placeholder { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; padding: 28px; text-align: center; color: var(--muted); font-size: 13px; line-height: 1.5; }
 .vf-placeholder strong { font-family: var(--serif); font-style: italic; font-weight: 500; font-size: 24px; color: var(--ivory); }
 .spinner { width: 26px; height: 26px; border-radius: 50%; border: 1.5px solid rgba(196, 162, 106, .25); border-top-color: var(--gold); animation: spin 1s linear infinite; }
