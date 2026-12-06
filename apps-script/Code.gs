@@ -1,122 +1,213 @@
 /**
- * Wedding RSVP backend — Google Apps Script
- * Aprilia & Mirda · 26 December 2026
+ * Disposable Wedding Camera — Google Apps Script backend
+ * ------------------------------------------------------
+ * Saves every photo to a Google Drive folder and logs it in a Google Sheet.
+ * Serves the live gallery list.
  *
- * What it does
- *   POST  → appends one row per RSVP to the "RSVP" sheet
- *   GET   ?action=wishes → returns approved wishes as JSON for the website
+ * Setup (once):
+ *   1. Create a new Google Sheet → Extensions → Apps Script → paste this file.
+ *   2. Project Settings → Time zone: (GMT+07:00) Jakarta.
+ *   3. Select the function `setup` → Run → allow permissions.
+ *   4. Deploy → New deployment → Web app → Execute as: Me, Who has access: Anyone → copy the /exec URL.
+ *   5. Paste that URL into assets/config.js → API_URL.
  *
- * Setup (once): see README.md, "Step 2 — Google Sheets + Apps Script".
+ * Moderation: tick the "hidden" checkbox on any row in the Photos sheet to remove it from the gallery.
  */
 
-var SHEET_NAME = 'RSVP';
-var HEADERS = ['Timestamp', 'Name', 'Attendance', 'Guests', 'Message', 'Show on website'];
-var MAX_WISHES = 300;          // how many wishes the website receives at most
+const CONFIG = {
+  FOLDER_NAME: 'Aprilia & Mirda — Disposable Camera',
+  SHOTS_PER_GUEST: 24,           // keep in sync with assets/config.js
+  GRACE_SHOTS: 2,                // tolerance for retries
+  MAX_BYTES: 8 * 1024 * 1024,    // per photo
+  LIST_CACHE_SECONDS: 15,        // gallery list cache (protects quota when many guests watch)
+};
 
-/** Run this once from the editor (select "setup" → Run). Creates & formats the sheet. */
+const SHEET = { PHOTOS: 'Photos' };
+const COL = { takenAt: 1, uploadedAt: 2, guest: 3, shotId: 4, fileId: 5, deviceId: 6, hidden: 7, url: 8, orient: 9 };
+const HEADERS = ['takenAt', 'uploadedAt', 'guest', 'shotId', 'fileId', 'deviceId', 'hidden', 'url', 'orient'];
+
+/* ============================== one-time setup ============================== */
 function setup() {
-  var ss = SpreadsheetApp.getActiveSpreadsheet();
-  var sh = ss.getSheetByName(SHEET_NAME) || ss.insertSheet(SHEET_NAME);
-  sh.getRange(1, 1, 1, HEADERS.length).setValues([HEADERS])
-    .setFontWeight('bold').setBackground('#647348').setFontColor('#FBF2EE');
-  sh.setFrozenRows(1);
-  sh.setColumnWidth(1, 160); sh.setColumnWidth(2, 200); sh.setColumnWidth(3, 120);
-  sh.setColumnWidth(4, 70);  sh.setColumnWidth(5, 420); sh.setColumnWidth(6, 130);
-  sh.getRange('E:E').setWrap(true);
-  sh.getRange('A:A').setNumberFormat('dd mmm yyyy, hh:mm');
-  // "Show on website" as checkboxes — untick to hide a wish from the site
-  sh.getRange(2, 6, sh.getMaxRows() - 1, 1).insertCheckboxes();
-  ss.setSpreadsheetTimeZone('Asia/Jakarta');
-  buildSummary_(ss);
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  const props = PropertiesService.getScriptProperties();
+  props.setProperty('SPREADSHEET_ID', ss.getId());
+
+  let photos = ss.getSheetByName(SHEET.PHOTOS) || ss.insertSheet(SHEET.PHOTOS);
+  photos.getRange(1, 1, 1, HEADERS.length).setValues([HEADERS]).setFontWeight('bold').setBackground('#efe8da');
+  photos.setFrozenRows(1);
+  photos.getRange(2, COL.hidden, 5000, 1).insertCheckboxes();
+  photos.getRange(2, COL.takenAt, 5000, 2).setNumberFormat('dd/MM HH:mm:ss');
+  photos.setColumnWidth(COL.url, 280);
+
+  const def = ss.getSheetByName('Sheet1');
+  if (def && def.getLastRow() === 0 && ss.getSheets().length > 1) ss.deleteSheet(def);
+
+  let folderId = props.getProperty('FOLDER_ID');
+  let folder;
+  try { folder = folderId && DriveApp.getFolderById(folderId); } catch (e) { folder = null; }
+  if (!folder) {
+    folder = DriveApp.createFolder(CONFIG.FOLDER_NAME);
+    props.setProperty('FOLDER_ID', folder.getId());
+  }
+  try { folder.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW); } catch (e) {
+    Logger.log('Could not share folder publicly (Workspace policy?): ' + e);
+  }
+  Logger.log('✅ Setup done. Drive folder: ' + folder.getUrl());
+  Logger.log('Now: Deploy → New deployment → Web app → Execute as Me, Anyone → copy /exec URL into config.js');
 }
 
-/** A second tab with live totals (formulas — no maintenance needed). */
-function buildSummary_(ss) {
-  var sh = ss.getSheetByName('Summary') || ss.insertSheet('Summary');
-  sh.clear();
-  var rows = [
-    ['Summary', ''],
-    ['Total RSVPs',         '=COUNTA(RSVP!B2:B)'],
-    ['Attending (RSVPs)',   '=COUNTIF(RSVP!C2:C,"Attending")'],
-    ['Not attending',       '=COUNTIF(RSVP!C2:C,"Not Attending")'],
-    ['Total guests coming', '=SUMIF(RSVP!C2:C,"Attending",RSVP!D2:D)'],
-    ['Wishes received',     '=COUNTIF(RSVP!E2:E,"?*")']
-  ];
-  sh.getRange(1, 1, rows.length, 2).setValues(rows);
-  sh.getRange('A1').setFontWeight('bold').setFontSize(14);
-  sh.setColumnWidth(1, 200);
+/* ================================ endpoints ================================= */
+function doGet(e) {
+  const action = (e && e.parameter && e.parameter.action) || '';
+  try {
+    if (action === 'list') return out_(listJson_());
+    if (action === 'ping') return out_({ ok: true, at: Date.now() });
+    return out_({ ok: true, service: 'disposable-camera' });
+  } catch (err) {
+    return out_({ ok: false, error: String((err && err.message) || err) });
+  }
 }
-
-/* ------------------------------------------------------------------ */
 
 function doPost(e) {
-  var lock = LockService.getScriptLock();
   try {
-    lock.waitLock(20000);
-    var p = (e && e.parameter) || {};
-
-    if (p.website) return json_({ ok: true });            // honeypot: bot, silently ignore
-
-    var name = clean_(p.name, 80);
-    var attendance = p.attendance === 'Attending' ? 'Attending'
-                   : p.attendance === 'Not Attending' ? 'Not Attending' : '';
-    var guests = attendance === 'Attending' ? Math.max(1, Math.min(20, parseInt(p.guests, 10) || 1)) : 0;
-    var message = clean_(p.message, 500);
-
-    if (!name || !attendance) return json_({ ok: false, error: 'Name and attendance are required.' });
-
-    var sh = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(SHEET_NAME);
-    if (!sh) { setup(); sh = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(SHEET_NAME); }
-    sh.appendRow([new Date(), name, attendance, guests, message, true]);
-    sh.getRange(sh.getLastRow(), 6).insertCheckboxes().setValue(true);
-    CacheService.getScriptCache().remove('wishes');
-
-    return json_({ ok: true });
+    const body = JSON.parse((e && e.postData && e.postData.contents) || '{}');
+    if (body.action === 'upload') return out_(upload_(body));
+    return out_({ ok: false, error: 'bad_request' });
   } catch (err) {
-    return json_({ ok: false, error: String(err) });
-  } finally {
-    try { lock.releaseLock(); } catch (x) {}
+    console.error(err);
+    return out_({ ok: false, error: String((err && err.message) || err) });
   }
 }
 
-function doGet(e) {
-  var action = e && e.parameter && e.parameter.action;
-  if (action !== 'wishes') return json_({ ok: true, service: 'wedding-rsvp' });
+/* ================================== upload ================================== */
+function upload_(b) {
+  const shotId = clean_(b.shotId, 64);
+  const deviceId = clean_(b.deviceId, 80);
+  const guest = clean_(b.guest, 40) || 'Tamu';
+  const orient = b.orient === 'l' ? 'l' : 'p';
+  const isTest = b.test === true || /^test-/.test(deviceId);
+  if (!shotId || !deviceId || typeof b.image !== 'string') return { ok: false, error: 'bad_request' };
 
-  var cache = CacheService.getScriptCache();
-  var hit = cache.get('wishes');
-  if (hit) return ContentService.createTextOutput(hit).setMimeType(ContentService.MimeType.JSON);
+  const m = b.image.match(/^data:image\/jpeg;base64,(.+)$/);
+  if (!m) return { ok: false, error: 'bad_image' };
 
-  var sh = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(SHEET_NAME);
-  var wishes = [];
-  if (sh && sh.getLastRow() > 1) {
-    var data = sh.getRange(2, 1, sh.getLastRow() - 1, HEADERS.length).getValues();
-    for (var i = data.length - 1; i >= 0 && wishes.length < MAX_WISHES; i--) {
-      var r = data[i];
-      var show = r[5] === true || r[5] === 'TRUE' || r[5] === '';
-      if (r[4] && show) {
-        wishes.push({
-          name: String(r[1]).replace(/^'/, ''),
-          message: String(r[4]).replace(/^'/, ''),
-          time: r[0] instanceof Date ? r[0].toISOString() : ''
-        });
-      }
-    }
-  }
-  var out = JSON.stringify({ ok: true, wishes: wishes });
-  cache.put('wishes', out, 15);                   // 15 s cache keeps it fast under load
-  return ContentService.createTextOutput(out).setMimeType(ContentService.MimeType.JSON);
+  const cache = CacheService.getScriptCache();
+  const dup = cache.get('shot_' + shotId);
+  if (dup) return { ok: true, duplicate: true, id: dup };
+
+  const sheet = sheet_(SHEET.PHOTOS);
+
+  // Per-guest roll limit (server-side, so clearing the browser doesn't give infinite film).
+  const cachedCount = cache.get('dev_' + deviceId);
+  let count = cachedCount != null ? Number(cachedCount) : countDevice_(sheet, deviceId);
+  if (!isTest && count >= CONFIG.SHOTS_PER_GUEST + CONFIG.GRACE_SHOTS) return { ok: false, error: 'limit_reached' };
+
+  // Slower duplicate check for retries after the cache expired.
+  if (findRow_(sheet, COL.shotId, shotId)) return { ok: true, duplicate: true };
+
+  const bytes = Utilities.base64Decode(m[1]);
+  if (bytes.length > CONFIG.MAX_BYTES) return { ok: false, error: 'too_large' };
+
+  const taken = parseDate_(b.takenAt);
+  const name = Utilities.formatDate(taken, Session.getScriptTimeZone(), 'yyyyMMdd-HHmmss') +
+    '_' + guest.replace(/[^\w\- ]+/g, '').replace(/\s+/g, '-').slice(0, 24) + '_' + shotId.slice(0, 6) + '.jpg';
+  const file = folder_().createFile(Utilities.newBlob(bytes, 'image/jpeg', name));
+  try { file.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW); } catch (e) { /* inherits folder */ }
+  file.setDescription('Taken by ' + guest);
+
+  sheet.appendRow([taken, new Date(), guest, shotId, file.getId(), deviceId, isTest, file.getUrl(), orient]);
+
+  cache.put('shot_' + shotId, file.getId(), 21600);
+  cache.put('dev_' + deviceId, String(count + 1), 21600);
+  return { ok: true, id: file.getId() };
 }
 
-/* ------------------------------------------------------------------ */
+/* =================================== list =================================== */
+function listJson_() {
+  const cache = CacheService.getScriptCache();
+  const cached = getChunked_(cache, 'list');
+  if (cached) return cached;
 
-function clean_(v, max) {
-  var s = String(v == null ? '' : v).replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g, '').trim().slice(0, max);
-  // stop spreadsheet formula injection (=, +, -, @ at the start)
-  if (/^[=+\-@]/.test(s)) s = "'" + s;
+  const sheet = sheet_(SHEET.PHOTOS);
+  const last = sheet.getLastRow();
+  let photos = [];
+  if (last >= 2) {
+    const rows = sheet.getRange(2, 1, last - 1, HEADERS.length).getValues();
+    photos = rows
+      .filter((r) => r[COL.fileId - 1] && r[COL.hidden - 1] !== true)
+      .map((r) => ({
+        id: r[COL.fileId - 1],
+        shotId: r[COL.shotId - 1],
+        guest: r[COL.guest - 1],
+        t: r[COL.takenAt - 1] instanceof Date ? r[COL.takenAt - 1].getTime() : Date.parse(r[COL.takenAt - 1]) || 0,
+        orient: r[COL.orient - 1] === 'l' ? 'l' : 'p',
+      }));
+  }
+  const json = JSON.stringify({ ok: true, photos: photos, at: Date.now() });
+  putChunked_(cache, 'list', json, CONFIG.LIST_CACHE_SECONDS);
+  return json;
+}
+
+/* ================================== helpers ================================= */
+function out_(obj) {
+  return ContentService.createTextOutput(typeof obj === 'string' ? obj : JSON.stringify(obj))
+    .setMimeType(ContentService.MimeType.JSON);
+}
+
+function ss_() {
+  const id = PropertiesService.getScriptProperties().getProperty('SPREADSHEET_ID');
+  return id ? SpreadsheetApp.openById(id) : SpreadsheetApp.getActiveSpreadsheet();
+}
+
+function sheet_(name) {
+  const s = ss_().getSheetByName(name);
+  if (!s) throw new Error('Run setup() first — missing sheet ' + name);
   return s;
 }
 
-function json_(obj) {
-  return ContentService.createTextOutput(JSON.stringify(obj)).setMimeType(ContentService.MimeType.JSON);
+function folder_() {
+  const id = PropertiesService.getScriptProperties().getProperty('FOLDER_ID');
+  if (!id) throw new Error('Run setup() first — missing FOLDER_ID');
+  return DriveApp.getFolderById(id);
+}
+
+function findRow_(sheet, col, value) {
+  const last = sheet.getLastRow();
+  if (last < 2) return 0;
+  const hit = sheet.getRange(2, col, last - 1, 1).createTextFinder(value).matchEntireCell(true).findNext();
+  return hit ? hit.getRow() : 0;
+}
+
+function countDevice_(sheet, deviceId) {
+  const last = sheet.getLastRow();
+  if (last < 2) return 0;
+  return sheet.getRange(2, COL.deviceId, last - 1, 1).createTextFinder(deviceId).matchEntireCell(true).findAll().length;
+}
+
+function clean_(v, max) {
+  return String(v == null ? '' : v).replace(/[\u0000-\u001f<>]/g, '').trim().slice(0, max);
+}
+
+function parseDate_(s) {
+  const d = new Date(s);
+  const now = new Date();
+  return isNaN(d.getTime()) || Math.abs(d - now) > 3 * 86400000 ? now : d;
+}
+
+function putChunked_(cache, key, str, ttl) {
+  const size = 90000, parts = {}, n = Math.ceil(str.length / size);
+  for (let i = 0; i < n; i++) parts[key + '_' + i] = str.substr(i * size, size);
+  parts[key + '_n'] = String(n);
+  try { cache.putAll(parts, ttl); } catch (e) { /* cache is best-effort */ }
+}
+
+function getChunked_(cache, key) {
+  const n = Number(cache.get(key + '_n'));
+  if (!n) return null;
+  const keys = [];
+  for (let i = 0; i < n; i++) keys.push(key + '_' + i);
+  const got = cache.getAll(keys);
+  let s = '';
+  for (let i = 0; i < n; i++) { if (got[keys[i]] == null) return null; s += got[keys[i]]; }
+  return s;
 }
