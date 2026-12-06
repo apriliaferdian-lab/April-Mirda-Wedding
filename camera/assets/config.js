@@ -16,7 +16,7 @@ window.CAMERA_CONFIG = {
   INVITE_URL: "https://aprilandmirda.madebycura.co/",
 
   /* --- Film roll -------------------------------------------------------- */
-  SHOTS_PER_GUEST: 24,              // keep in sync with SHOTS_PER_GUEST in Code.gs
+  SHOTS_PER_GUEST: 15,              // keep in sync with SHOTS_PER_GUEST in Code.gs
   MAX_EDGE: 1800,                   // long edge of saved photos, px
   JPEG_QUALITY: 0.86,
   LIGHT_LEAK_CHANCE: 0.3,           // 0–1, chance of a warm light leak on a frame
