@@ -1,6 +1,6 @@
 /* App-shell cache so the camera opens instantly and survives weak venue signal.
    Bump VERSION whenever you change any file. */
-const VERSION = 'dc-v3';
+const VERSION = 'dc-v5';
 const SHELL = [
   './', 'index.html', 'gallery.html', 'manifest.webmanifest',
   'assets/styles.css', 'assets/config.js', 'assets/common.js', 'assets/camera.js', 'assets/gallery.js', 'assets/qrcode.js',
