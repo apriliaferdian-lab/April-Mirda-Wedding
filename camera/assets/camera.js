@@ -62,7 +62,7 @@
     async count() { if (!this.db) return this.mem.size; return (await this._req('readonly', (st) => st.count())) || 0; },
   };
 
-  let pumping = false, failures = 0, retryTimer = null, sentSomething = false;
+  let pumping = false, failures = 0, retryTimer = null, sentSomething = false, lastError = '';
   const PERMANENT = ['limit_reached', 'bad_request', 'bad_image', 'too_large'];
 
   async function pump() {
@@ -76,8 +76,10 @@
         try {
           await api.post({ action: 'upload', ...s });
           await Queue.remove(s.shotId);
-          failures = 0; sentSomething = true;
+          failures = 0; sentSomething = true; lastError = '';
         } catch (e) {
+          lastError = describeError(e);
+          console.warn('Upload failed:', lastError, e);
           if (PERMANENT.includes(e.code)) { await Queue.remove(s.shotId); continue; }
           failures++;
           break;
@@ -103,6 +105,17 @@
     } else {
       el.queue.textContent = T.waiting(n); el.queue.classList.add('is-wait');
     }
+    if (TEST && lastError && state !== 'uploading') el.queue.textContent = `⚠ ${n} foto gagal terkirim: ${lastError}`;
+  }
+
+  /* Plain-language reason for a failed upload (shown on screen in ?test=1 mode). */
+  function describeError(e) {
+    const c = (e && (e.code || e.message)) || String(e);
+    if (/Unexpected token|JSON/i.test(c)) return 'backend membalas halaman, bukan data — cek akses deployment "Anyone"';
+    if (/Failed to fetch|NetworkError|Load failed/i.test(c)) return 'tidak bisa menghubungi backend — cek API_URL / akses "Anyone"';
+    if (/setup/i.test(c)) return 'jalankan setup() di Apps Script';
+    if (/^http_/.test(c)) return 'server error ' + c.slice(5);
+    return c;
   }
 
   /* ------------------------------------------------------------ camera */
@@ -313,7 +326,7 @@
     };
     await Queue.add(shot);
     used++; Store.set(KEY + 'used', used);
-    if (!TEST) { const mine = Store.get('dc_mine', []); mine.push(shot.shotId); Store.set('dc_mine', mine); }
+    const mine = Store.get('dc_mine', []); mine.push(shot.shotId); Store.set('dc_mine', mine);
     setDigits(left(), true);
     if (CFG.PEEK_PREVIEW) peek(image);
     const n = left();
