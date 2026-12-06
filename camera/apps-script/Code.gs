@@ -16,7 +16,7 @@
 
 const CONFIG = {
   FOLDER_NAME: 'Aprilia & Mirda — Disposable Camera',
-  SHOTS_PER_GUEST: 24,           // keep in sync with assets/config.js
+  SHOTS_PER_GUEST: 15,           // keep in sync with assets/config.js
   GRACE_SHOTS: 2,                // tolerance for retries
   MAX_BYTES: 8 * 1024 * 1024,    // per photo
   LIST_CACHE_SECONDS: 15,        // gallery list cache (protects quota when many guests watch)
