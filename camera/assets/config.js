@@ -8,7 +8,7 @@ window.CAMERA_CONFIG = {
   API_URL: "https://script.google.com/macros/s/AKfycbyjJUNzrwlt8ZzNDAHoOwBllbwrsbeLO_gZD54SQvUGU3Lg0II2SZz90vPy2kVXSqvh/exec",
 
   /* --- Couple & event --------------------------------------------------- */
-  COUPLE: "Aprilia & Mirda",
+  COUPLE: "April & Mirda",
   /* Monogram: assets/monogram.png (white on transparent). The pages recolour it automatically. */
   DATE_LABEL: "26 · 12 · 2026 — Garpoo Batam",
   DATE_STAMP: "26 12 '26",          // orange date imprint burned into every photo
