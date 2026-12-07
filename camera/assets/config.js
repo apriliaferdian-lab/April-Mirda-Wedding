@@ -23,11 +23,10 @@ window.CAMERA_CONFIG = {
   PEEK_PREVIEW: true,               // show a tiny thumbnail for 1.5s after each shot
   SOUND: true,                      // shutter + film-advance sound
 
-  /* --- Opening hours (ISO with timezone, or null) ------------------------
-     Before CAMERA_OPEN_AT the camera shows a "not open yet" screen.
-     Add ?test=1 to the URL to bypass (test photos are hidden from gallery). */
-  CAMERA_OPEN_AT: "2026-12-26T09:00:00+07:00",
-  CAMERA_CLOSE_AT: "2026-12-27T23:59:00+07:00",
+  /* --- Opening hours (ISO with timezone, or null = always open) ----------
+     Add ?test=1 to the URL for test shots (hidden from the gallery). */
+  CAMERA_OPEN_AT: null,
+  CAMERA_CLOSE_AT: null,
 
   /* Gallery: null = live gallery (photos appear as they come in).
      Set a date to keep photos secret until then, like real film being developed.
