@@ -240,37 +240,15 @@
   }
 
   /* ------------------------------------------------------------ capture */
-  /* Portrait layout: one equal gap between logo → frame → buttons → name/Galeri.
-     The frame takes whatever height is left. */
-  const GAP_MIN = 20, GAP_MAX = 64, GAP_RATIO = 0.09;   // raise GAP_RATIO for more space (smaller frame)
-  const ROW_LAYOUT = window.matchMedia('(orientation: landscape) and (max-height: 540px)');
-
+  /* Frame fills the space under the logo as large as it fits; buttons sit at the bottom next to name/Galeri. */
   function fitViewfinder() {
+    const cs = getComputedStyle(el.stage);
+    const W = el.stage.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+    const H = el.stage.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
+    if (W <= 0 || H <= 0) return;
     const r = window.innerWidth > window.innerHeight ? 3 / 2 : 2 / 3;
-    const cam = el.cam;
     let w, h;
-    if (ROW_LAYOUT.matches) { // landscape phone: controls on the side, frame fills the middle
-      cam.style.removeProperty('--gap'); cam.style.removeProperty('--lift');
-      const W = el.stage.clientWidth, H = el.stage.clientHeight;
-      if (!W || !H) return;
-      if (W / H > r) { h = H; w = H * r; } else { w = W; h = W / r; }
-    } else {
-      const cs = getComputedStyle(cam);
-      const inner = cam.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
-      const qs = getComputedStyle(el.queue);
-      const fixed = el.top.offsetHeight + el.controls.offsetHeight + el.meta.offsetHeight + el.queue.offsetHeight + parseFloat(qs.marginTop);
-      const avail = inner - fixed;
-      const W = el.stage.clientWidth;
-      if (!W || avail <= 0) return;
-      let g = Math.min(GAP_MAX, Math.max(GAP_MIN, avail * GAP_RATIO));
-      h = Math.min(W / r, avail - 3 * g);
-      const spare = avail - 3 * g - h;                     // only when the frame is already full width
-      if (spare > 0) g += Math.min(spare / 3, Math.max(0, GAP_MAX - g));
-      const lift = Math.max(0, avail - 3 * g - h);           // anything left pushes the whole camera down
-      w = h * r;
-      cam.style.setProperty('--gap', Math.floor(g) + 'px');
-      cam.style.setProperty('--lift', Math.floor(lift) + 'px');
-    }
+    if (W / H > r) { h = H; w = H * r; } else { w = W; h = W / r; }
     el.vf.style.width = Math.floor(w) + 'px';
     el.vf.style.height = Math.floor(h) + 'px';
   }
